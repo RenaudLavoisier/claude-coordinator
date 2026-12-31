@@ -1,0 +1,23 @@
+README.md
+  s_3123720c2e4034::t_e8a13a5d998599 22,27,35-36
+SKILL.md
+  s_3123720c2e4034::t_6434d6ee74bcf5 2
+references/handover.md
+  s_3123720c2e4034::t_fab758b7686e53 38,55,80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7eb055c3b5a7eca947fad0035f6cf77724dd47f2",
+  "prompts": {},
+  "sessions": {
+    "s_3123720c2e4034": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d3ff3e7c-a4b8-41e9-86c1-3101773f703b",
+        "model": "unknown"
+      },
+      "human_author": "Renaud Lavoisier <renaud.lavoisier@lengow.com>"
+    }
+  }
+}
