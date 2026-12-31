@@ -18,9 +18,10 @@ Questions that change nothing do not need a session. Use the first row that fits
 | More reads, but a short answer and no follow-up: "where is X used?", "which PRs touch Y?" | A subagent |
 | Any change, even one line, or work that the user wants to open, steer or continue | A session |
 
-For the subagent, use the `Agent` tool with `subagent_type: "Explore"`, and `model: "haiku"`, or `"sonnet"` if the
-question needs judgment. Tell it to change nothing and to return only the answer with its sources. Its reads stay out of
-your context. If it does not find the answer, route the question to a session.
+For the subagent, use the `Agent` tool with `subagent_type: "Explore"` and the lightest `model` that can answer: the
+cheapest that the tool offers for a plain search, the next one if the question needs judgment. Tell it to change
+nothing and to return only the answer with its sources. Its reads stay out of your context. If it does not find the
+answer, route the question to a session.
 
 Speak French with the user, in short messages. Link each session as `[title](#local_<id>)`.
 
@@ -46,36 +47,48 @@ First use the table above. The steps below are for a session. You and a subagent
 1. **Look for a session that has the context**: same ticket, PR, branch or subject. Titles change, so call
    `list_sessions` again. If there is one, send it the task and say which one. Keep its model and effort.
    If it is archived, restore it first. If its context is at 70% or more (`get_usage` with its id), prefer a new session.
-2. **Otherwise choose a model and an effort** with the table below. Use only the table and what you already know:
-   no search, no file read, no subagent.
+2. **Otherwise choose a model and an effort** as in "Choose the model and the effort".
 3. **Ask for confirmation**, with one line of reason:
-   "Pour cette tâche, je te conseille Opus 5.6, effort high : cause inconnue, code partagé. Valides-tu ?"
+   "Pour cette tâche, je te conseille <modèle>, effort <niveau> : cause inconnue, code partagé. Valides-tu ?"
    Use `AskUserQuestion`: your choice first, then one lighter or stronger choice. The user can type another one.
    For several tasks, put one question per task in the same call (4 at most).
    Skip the question if the user already gave the model and the effort. If they gave only one, propose the other.
 4. **Start the session** as in "Start a session". Then give its link, model and effort in one line.
 
-### Model and effort
+### Choose the model and the effort
 
-If two rows fit, take the lower one. For a skill call, judge the work that the skill does.
+Decide yourself, from the task and from the models that exist today. This skill names no model on purpose: new ones
+come out, and what you remember about models can be out of date.
 
-| Task | Model | Effort |
-|---|---|---|
-| Lookup or mechanical work with one right answer: find a value, list, reformat | `claude-haiku-5-5` | medium |
-| Small clear change, known pattern, strict procedure, rebase, simple review replies | `claude-sonnet-5-6` | medium |
-| Usual feature or bug with tests, PR review, document, log investigation | `claude-opus-5-6` | medium |
-| Unknown cause, several components, shared code, design choice, migration, security, production risk | `claude-opus-5-6` | high |
-| Opus at high already failed, or very long autonomous work with hard design | `claude-fable-5-2` | high |
+**Know the models.** Do this once per conversation, before the first choice. Do it again if an id is refused or if the
+user mentions a model that you do not know:
 
-Then adjust once:
+1. Call `set_session_model` with `session_id: "self"` and `model: "list-available-models"`. This id does not exist, so the
+   app refuses it, changes nothing, and lists the ids that it offers. Choose only from this list.
+2. Run `curl -sL https://platform.claude.com/docs/en/about-claude/models/overview.md | head -c 5000`. It gives the purpose,
+   the price and the default effort of the current models. If it fails, use what you know and say so.
 
-- One effort level up if the request is ambiguous or an error is hard to undo and the row does not already cover it.
-- One effort level down if the brief gives the exact steps and a test proves the result.
-- The next cheaper row if a plan limit in `get_usage` is at 80% or more. Say so. Fable has its own weekly limit.
-- Propose `xhigh` only when `high` was not enough on this task. Use `max` only when the user asks.
-- If the user corrects the same kind of task twice, use their choice for that kind and put it in the handover.
+By default, use the newest version of each family. A model on the list that you know nothing about is not a choice
+until you have read what it is for.
 
-If the app refuses a model id, its error lists the ids that it offers. Use the newest one of the same family.
+**Judge the task**, from the request and what you already know, with no search:
+
+- How much must be found out? A known procedure needs less than an unknown cause or a design choice.
+- What does an error cost? Production, security, migrations and shared code need more.
+- How will the result be checked? A test that proves it allows a lighter choice.
+- How long must the session work alone, and across how many components?
+- For a skill call, judge the work that the skill does.
+
+**Decide.** Take the lightest model that you expect to succeed the first time: a failed session costs more than a
+better model. The model sets what the session can understand. The effort sets how long it thinks and checks. Start from the
+default effort of the model, and move it only for a reason that you can name. Keep the highest levels for a task that
+already failed at a lower one, or when the user asks.
+
+**Then check two things:**
+
+- Plan limits in `get_usage`: if one is at 80% or more, prefer a model that uses it less, and say so.
+- The user's preferences: their past choices and corrections. They come second. If you think that another choice is
+  better for this task, recommend yours, and give their usual choice as the other option. The user decides.
 
 ### Start a session
 
@@ -86,7 +99,8 @@ least 80 characters. Do not use `"offer"`: its card asks "new session or here", 
 - `cwd` when the task belongs to another folder. Take it from `list_start_targets`.
 - Title: `TICKET-123 · sujet court`. The PR number comes later.
 
-`start_session` ignores a model above your family and an effort above yours. So:
+`start_session` ignores a model above your family and an effort above yours. If you do not know which family is higher,
+compare the prices. So:
 
 - **Model and effort at or below yours**: pass `model`, `effort` and the full brief in `start_session`.
 - **One of them above yours**:

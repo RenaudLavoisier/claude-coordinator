@@ -84,18 +84,19 @@ Example:
 
 ## How it chooses the model and the effort
 
-It reads one small table. There is no search and no extra agent, so the choice costs very few tokens.
+No model is written in the skill. The coordinator decides for each task, with up-to-date information:
 
-| Task | Model | Effort |
-|---|---|---|
-| Lookup or mechanical work with one right answer | Haiku 5.5 | medium |
-| Small clear change, known pattern, rebase | Sonnet 5.6 | medium |
-| Usual feature or bug, review, document, log investigation | Opus 5.6 | medium |
-| Unknown cause, shared code, design, migration, security, production risk | Opus 5.6 | high |
-| Opus at high already failed, or very long and hard autonomous work | Fable 5.2 | high |
+1. **Which models exist?** It reads the list that your app offers, and the
+   [official overview](https://platform.claude.com/docs/en/about-claude/models/overview). It does this once per conversation. So a
+   model that comes out tomorrow is proposed as soon as your app offers it.
+2. **What does the task need?** It looks at what is unknown, the cost of an error, how the result will be checked, and how long the
+   session must work alone.
+3. **What is the best choice?** The lightest model that should succeed the first time, because a failed session costs more than a
+   better model.
+4. **What about you?** It looks at your plan limits and your usual choices. If it disagrees with your usual choice, it says so and
+   shows both.
 
-It then adjusts once: more effort for an ambiguous request, less when the steps are exact and tested, and a cheaper model when
-you have used 80% or more of a plan limit. You always have the last word. If you name the model and the effort yourself, it does not ask.
+You always have the last word. If you name the model and the effort yourself, it does not ask.
 
 ## How the handover works
 
@@ -146,7 +147,7 @@ Everything is plain text in [`SKILL.md`](SKILL.md).
 | To change | Edit in `SKILL.md` |
 |---|---|
 | The language: it answers in French | "Speak French with the user", and the French example sentences (some are in `references/handover.md`) |
-| The models and the effort levels | The table in "Model and effort". Update it when new models come out |
+| How it chooses the model and the effort | "Choose the model and the effort". There is no list to update |
 | The handover thresholds | "Know when to leave" |
 | The session title: exactly `Coordinator` | "Take the role", step 1, and the title in `references/handover.md` |
 
@@ -154,7 +155,7 @@ Everything is plain text in [`SKILL.md`](SKILL.md).
 
 | File | Content | When it is read |
 |---|---|---|
-| [`SKILL.md`](SKILL.md) | The role, the model table, how to start and follow sessions | Each time the role starts |
+| [`SKILL.md`](SKILL.md) | The role, how to choose a model, how to start and follow sessions | Each time the role starts |
 | [`references/handover.md`](references/handover.md) | How to hand over and how to take over | Only for a handover |
 
 ## Status
