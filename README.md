@@ -157,3 +157,7 @@ Everything is plain text in [`SKILL.md`](SKILL.md).
 - **Not tested yet:** the handover in the same session. It relies on the description of the app's `clear_session` tool and on
   reading the app's code.
 - The skill depends on the session tools of the Claude Desktop app. An app update can change them.
+
+## License
+
+[MIT](LICENSE)
