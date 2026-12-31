@@ -1,0 +1,29 @@
+README.md
+  s_45859f144790a9::t_4ac6ed720cc2b4 70,138-139
+SKILL.md
+  s_8e4430e0b1c4eb::t_c5cb43fa3f2290 110-127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "af78e23cdf023203629f81039f72dbc3e6a6876a",
+  "prompts": {},
+  "sessions": {
+    "s_45859f144790a9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "97df6a23-3c7c-498f-b93f-27527eb5f44a",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Renaud Lavoisier <renaud.lavoisier@lengow.com>"
+    },
+    "s_8e4430e0b1c4eb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60d88320-a86d-41cc-8035-faa57a927944",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Renaud Lavoisier <renaud.lavoisier@lengow.com>"
+    }
+  }
+}
