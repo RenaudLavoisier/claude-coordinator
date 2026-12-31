@@ -1,0 +1,157 @@
+# claude-coordinator
+
+A skill for Claude Code in the **Claude Desktop app**. It turns one session into the coordinator of all your other sessions.
+
+You talk to one session. It sends each task to the right session, with the right model, and tells you what is going on everywhere.
+
+You say, in any session:
+
+> Tu es le nouveau coordinateur
+
+or, in English:
+
+> You are the new coordinator
+
+## Install
+
+You need the **Claude Desktop app** with Claude Code sessions. The skill does not work in the terminal alone, because it uses the
+session tools of the app.
+
+**The easy way:** paste this in a Claude Code session.
+
+> Install the skill from https://github.com/RenaudLavoisier/claude-coordinator: clone it into `~/.claude/skills/coordinator`.
+
+**Or run one command** in a terminal:
+
+```bash
+git clone https://github.com/RenaudLavoisier/claude-coordinator.git ~/.claude/skills/coordinator
+```
+
+The folder must be named `coordinator`.
+
+**Then try it:** open a new session in the app and say "You are the new coordinator". The session takes the title `Coordinator` and
+shows the state of your sessions. The skill works in every project, with nothing else to set up.
+
+| To | Run |
+|---|---|
+| Update | `git -C ~/.claude/skills/coordinator pull` |
+| Remove | Delete the folder `~/.claude/skills/coordinator` |
+
+## What it does
+
+| You want to | The coordinator |
+|---|---|
+| Start a task | Proposes a model and an effort level, waits for your yes, then starts a session with a complete brief |
+| Continue a task | Finds the session that already has the context and sends it your message |
+| Know where things stand | Shows a table: session, state, pull request, and what waits for you |
+| Answer a question from a session | Relays your answer, in your exact words when you approve something |
+| Tidy up | Gives sessions clear titles, and proposes to archive the finished ones |
+| Keep going for days | Watches its own context and hands over before it is full, without losing the sessions |
+
+**It never does the work itself.** Even a small task, or a call to another skill, goes to a session. This keeps its context
+small, so it can follow your work for longer.
+
+## How a task goes through
+
+```mermaid
+flowchart TD
+    A[You give a task] --> B{Does a session already<br/>have the context?}
+    B -- Yes --> C[Send the task to that session]
+    B -- No --> D[Choose a model and an effort]
+    D --> E{You confirm?}
+    E -- Yes --> F[Start a new session with a full brief]
+    E -- No, you choose --> F
+    C --> G[The session works and reports]
+    F --> G
+    G --> H[The coordinator checks and tells you]
+```
+
+Example:
+
+> **You:** Fix the timeout on the order sync, we don't know where it comes from.
+>
+> **Coordinator:** Pour cette tâche, je te conseille Opus 5.6, effort high : cause inconnue, risque en production. Valides-tu ?
+>
+> **You:** Oui
+>
+> **Coordinator:** *(starts the session and gives you its link)*
+
+## How it chooses the model and the effort
+
+It reads one small table. There is no search and no extra agent, so the choice costs very few tokens.
+
+| Task | Model | Effort |
+|---|---|---|
+| Lookup or mechanical work with one right answer | Haiku 5.5 | medium |
+| Small clear change, known pattern, rebase | Sonnet 5.6 | medium |
+| Usual feature or bug, review, document, log investigation | Opus 5.6 | medium |
+| Unknown cause, shared code, design, migration, security, production risk | Opus 5.6 | high |
+| Opus at high already failed, or very long and hard autonomous work | Fable 5.2 | high |
+
+It then adjusts once: more effort for an ambiguous request, less when the steps are exact and tested, and a cheaper model when
+you have used 80% or more of a plan limit. You always have the last word. If you name the model and the effort yourself, it does not ask.
+
+## How the handover works
+
+A long conversation fills the context. The app then compacts it, and details are lost. The coordinator acts before that.
+
+| Context used | What it does |
+|---|---|
+| Under 70% | Works normally |
+| 70% or more | Finishes routing the current request, then hands over |
+| 85% or more | Hands over before any new task |
+
+A session stays attached to the session that started it, and no tool can change that link. So the new coordinator takes over
+**in the same session, with a new conversation**:
+
+```mermaid
+sequenceDiagram
+    participant U as You
+    participant C as Coordinator
+    participant F as Handover file
+    C->>U: My context is at 70%. Shall I hand over?
+    U->>C: Yes
+    C->>F: Save sessions, PRs, pending decisions
+    C->>U: Gives you the next message to send
+    C->>C: Clears its conversation
+    U->>C: "Tu es le nouveau coordinateur. Liste : (path)"
+    C->>F: Read the list
+    C->>U: Compares it with the live sessions and reports
+```
+
+Your sessions stay attached and keep reporting to it. "Undo clear" in the app brings the old conversation back.
+
+You can also ask for a separate session. In that case, the old sessions are not attached to the new coordinator. It can still
+read them, write to them, and ask for a notice when they finish.
+
+## What it will not do
+
+- Merge, publish or send anything outside without your explicit request.
+- Archive a session without your yes.
+- Say "done" from a session's report alone: it checks the pull request, the commit or the file first.
+- Ask another session to do something that was refused in its own session.
+
+## Make it yours
+
+Everything is plain text in [`SKILL.md`](SKILL.md).
+
+| To change | Edit in `SKILL.md` |
+|---|---|
+| The language: it answers in French | "Speak French with the user", and the French example sentences (some are in `references/handover.md`) |
+| The models and the effort levels | The table in "Model and effort". Update it when new models come out |
+| The handover thresholds | "Know when to leave" |
+| The session title: exactly `Coordinator` | "Take the role", step 1, and the title in `references/handover.md` |
+
+## Files
+
+| File | Content | When it is read |
+|---|---|---|
+| [`SKILL.md`](SKILL.md) | The role, the model table, how to start and follow sessions | Each time the role starts |
+| [`references/handover.md`](references/handover.md) | How to hand over and how to take over | Only for a handover |
+
+## Status
+
+- **Used for real:** taking the role, following sessions, and a handover to a separate session.
+- **Not tested yet:** the handover in the same session. It relies on the description of the app's `clear_session` tool and on
+  reading the app's code.
+- The skill depends on the session tools of the Claude Desktop app. An app update can change them.
