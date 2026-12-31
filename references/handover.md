@@ -35,7 +35,7 @@ Do not hand over while a session start or a question to the user is open.
    Leave out memories, `CLAUDE.md` and finished work: the successor loads or does not need them. No secrets.
 
 3. **Save the list** in a new file `handover-<date>-<time>.md`, in the shared notes folder that your instructions name.
-   If there is none, use `~/.claude/coordinator/`. Read the file again: after the clear, nothing else remains.
+   If there is none, use `~/.claude/claude-coordinator/`. Read the file again: after the clear, nothing else remains.
 
 4. **Give the user the next message to send**, with the full path, then call `clear_session` with `session_id: "self"` as the last call:
    "Quand la conversation est vide, envoie : Tu es le nouveau coordinateur. Liste : `<path>`".
@@ -52,7 +52,7 @@ Before you write a message that contains `<your id>`, get the id with `get_sessi
    - The successor already exists (it sent you a message): send the list with `SendMessage`, alone in its message.
    - Otherwise call `start_session`: `initiation: "user_asked"`, `context: "fresh"`, `use_worktree: false`, title
      exactly `Coordinator`, no `model` or `effort` (it inherits yours). Prompt: "Tu es le nouveau
-     coordinateur. Invoke the `coordinator` skill and follow Incoming in its `references/handover.md`. I am the outgoing
+     coordinateur. Invoke the `claude-coordinator` skill and follow Incoming in its `references/handover.md`. I am the outgoing
      coordinator, `<your id>`." Then add the list. If the app refuses the start because another session's message
      started this turn, use `"own_initiative"` and ask the user to click the card.
 
@@ -77,7 +77,7 @@ are still attached.
 
 1. **Get the list.** If your first message has it, or its path, use it. If not, and another session is the active coordinator, send it:
    "I am the new coordinator, `<your id>`. The user asked for the change. Read
-   `~/.claude/skills/coordinator/references/handover.md`, follow 'Replace by another session', and send me the list." Then end your turn.
+   `~/.claude/skills/claude-coordinator/references/handover.md`, follow 'Replace by another session', and send me the list." Then end your turn.
    If there is no other coordinator, build the state from `list_sessions` alone and say so.
 
 2. **Compare the list with `list_sessions`.** The live state wins. Tell the user about a session that is missing on one side.
