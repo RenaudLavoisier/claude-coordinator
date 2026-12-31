@@ -46,14 +46,17 @@ shows the state of your sessions. The skill works in every project, with nothing
 | Tidy up | Gives sessions clear titles, and proposes to archive the finished ones |
 | Keep going for days | Watches its own context and hands over before it is full, without losing the sessions |
 
-**It never does the work itself.** Even a small task, or a call to another skill, goes to a session. This keeps its context
-small, so it can follow your work for longer.
+**It does not do the work itself.** Each task goes to a session, also a call to another skill. This keeps its context small, so
+it can follow your work for longer. The only exception is a small question that one or two reads can answer, with nothing to
+change: it answers directly, because a new session would cost more than the answer.
 
 ## How a task goes through
 
 ```mermaid
 flowchart TD
-    A[You give a task] --> B{Does a session already<br/>have the context?}
+    A[You ask for something] --> Q{Small question,<br/>nothing to change?}
+    Q -- Yes --> R[The coordinator answers]
+    Q -- No --> B{Does a session already<br/>have the context?}
     B -- Yes --> C[Send the task to that session]
     B -- No --> D[Choose a model and an effort]
     D --> E{You confirm?}
