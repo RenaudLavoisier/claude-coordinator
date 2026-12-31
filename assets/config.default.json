@@ -1,0 +1,14 @@
+{
+  "language": "auto",
+  "coordinator_title": "Coordinator",
+  "session_title_format": "TICKET-123 · short subject · PR n",
+  "ask_before_start": true,
+  "model_preferences": [],
+  "excluded_models": [],
+  "plan_limit_percent": 80,
+  "direct_answer_max_reads": 2,
+  "report_max_lines": 4,
+  "report_max_words": 50,
+  "handover_percent": 70,
+  "handover_urgent_percent": 85
+}

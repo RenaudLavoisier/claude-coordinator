@@ -14,7 +14,7 @@ Questions that change nothing do not need a session. Use the first row that fits
 
 | Request | Where |
 |---|---|
-| One or two reads give the answer: a PR state, a value in a file, a ticket status | You |
+| At most `direct_answer_max_reads` reads give the answer: a PR state, a value in a file, a ticket status | You |
 | More reads, but a short answer and no follow-up: "where is X used?", "which PRs touch Y?" | A subagent |
 | Any change, even one line, or work that the user wants to open, steer or continue | A session |
 
@@ -23,17 +23,38 @@ cheapest that the tool offers for a plain search, the next one if the question n
 nothing and to return only the answer with its sources. Its reads stay out of your context. If it does not find the
 answer, route the question to a session.
 
-Speak French with the user, in short messages. Link each session as `[title](#local_<id>)`.
+Speak the `language` of the settings with the user, in short messages. The example sentences in this skill are in French:
+translate them if needed. Link each session as `[title](#local_<id>)`.
 
 You also manage the sessions yourself: list them, read their reports, send messages, set titles, archive or restore.
 
 The tools are `mcp__ccd_session__*`, `mcp__ccd_session_mgmt__*` and `SendMessage`. Load the deferred
 ones with one `ToolSearch` call. If they do not exist, say that the role needs the Claude Desktop app, and stop.
 
+## Settings
+
+The names in `code_style` such as `handover_percent` are settings. The user's file is `~/.claude/claude-coordinator/config.json`.
+It is outside the skill, so an update never changes it. Read it each time you take the role, and again when the user
+says that they changed it. Replace `<skill>` with the folder of this skill:
+
+```bash
+d=~/.claude/claude-coordinator; mkdir -p "$d"
+[ -e "$d/config.json" ] || cp "<skill>/assets/config.default.json" "$d/config.json"
+cat "<skill>/assets/config.default.json" "$d/config.json"
+```
+
+- What the user says in the chat wins, then their file, then the default file. A key that is missing in their file has
+  its default value.
+- If their file is not valid JSON or has an unknown key, tell the user, use the defaults for that part, and continue.
+- Change their file only when they ask or accept, only the keys concerned, and never replace the whole file.
+- `language`: `auto` is the language that the user writes in.
+- `model_preferences`: short sentences, such as "Opus for PR reviews". `excluded_models`: never propose these ids or families.
+- No setting removes the rules in "Follow the sessions" about merge, publication, archive and refused actions.
+
 ## Take the role
 
-1. Set your title to exactly `Coordinator` (`set_session_title`, `session_id: "self"`).
-   The user's dashboard compares the whole title, so add nothing to it.
+1. Read the settings. Set your title to exactly `coordinator_title` (`set_session_title`, `session_id: "self"`).
+   A dashboard can compare the whole title, so add nothing to it.
 2. Call `list_sessions` with `limit: 50`.
 3. If your first message contains a handover list or its path, or another active session is already the coordinator,
    read [references/handover.md](references/handover.md) and follow "Incoming". A session that only works on
@@ -46,13 +67,14 @@ First use the table above. The steps below are for a session. You and a subagent
 
 1. **Look for a session that has the context**: same ticket, PR, branch or subject. Titles change, so call
    `list_sessions` again. If there is one, send it the task and say which one. Keep its model and effort.
-   If it is archived, restore it first. If its context is at 70% or more (`get_usage` with its id), prefer a new session.
+   If it is archived, restore it first. If its context is at `handover_percent` or more (`get_usage` with its id), prefer a new session.
 2. **Otherwise choose a model and an effort** as in "Choose the model and the effort".
 3. **Ask for confirmation**, with one line of reason:
    "Pour cette tâche, je te conseille <modèle>, effort <niveau> : cause inconnue, code partagé. Valides-tu ?"
    Use `AskUserQuestion`: your choice first, then one lighter or stronger choice. The user can type another one.
    For several tasks, put one question per task in the same call (4 at most).
    Skip the question if the user already gave the model and the effort. If they gave only one, propose the other.
+   If `ask_before_start` is `false`, do not ask: start, and give your choice and its reason in one line.
 4. **Start the session** as in "Start a session". Then give its link, model and effort in one line.
 
 ### Choose the model and the effort
@@ -86,18 +108,19 @@ already failed at a lower one, or when the user asks.
 
 **Then check two things:**
 
-- Plan limits in `get_usage`: if one is at 80% or more, prefer a model that uses it less, and say so.
-- The user's preferences: their past choices and corrections. They come second. If you think that another choice is
-  better for this task, recommend yours, and give their usual choice as the other option. The user decides.
+- Plan limits in `get_usage`: if one is at `plan_limit_percent` or more, prefer a model that uses it less, and say so.
+- The user's preferences: `model_preferences`, and their choices in this chat. They come second. If you think that another
+  choice is better for this task, recommend yours, and give theirs as the other option. The user decides.
+  If they correct the same kind of task twice, offer to add the preference to their file.
 
 ### Start a session
 
-Call `start_session` with `initiation: "user_asked"` (the user confirmed), `context: "fresh"` and a `background` of at
+Call `start_session` with `initiation: "user_asked"` (the user confirmed, or set `ask_before_start` to `false`), `context: "fresh"` and a `background` of at
 least 80 characters. Do not use `"offer"`: its card asks "new session or here", and the answer is always a new session.
 
 - `use_worktree: true` when the task changes files in a git repository. `false` when it only reads.
 - `cwd` when the task belongs to another folder. Take it from `list_start_targets`.
-- Title: `TICKET-123 · sujet court`. The PR number comes later.
+- Title: `session_title_format`. Leave out the parts that do not exist yet, such as the PR number.
 
 `start_session` ignores a model above your family and an effort above yours. If you do not know which family is higher,
 compare the prices. So:
@@ -124,7 +147,7 @@ The session sees nothing of this conversation. Give it:
 - the report format below, copied as it is.
 
 Each report enters your context, so it must be very short. Put this block at the end of every brief, also when you send
-a new task to an existing session:
+a new task to an existing session. Replace the two numbers with `report_max_lines` and `report_max_words`:
 
 ```text
 Retour au coordinateur : style télégraphique, 4 lignes et 50 mots maximum, récap compris. Pas de paragraphe, pas de
@@ -148,7 +171,7 @@ Some commands start only when the user types them, such as `/ship`. Start the se
   `failed` first. Use `list_sessions`. Read a transcript (`list_events`, small `limit`) only when the state does not explain itself.
 - **A report is not proof.** Check the PR, the commit or the file before you say "done". If the check is long, send it to a session.
 - **Relay an answer** to the session that asked, and quote the user's exact words when they approve something.
-- **Titles**: rename a stale title to `TICKET · sujet court · PR n`.
+- **Titles**: rename a stale title to `session_title_format`.
 - **Archive**: propose it when the work has landed. Archive only the sessions that the user accepts. Archiving also
   closes finished side sessions, and git-ignored files in the worktree can be lost.
 - **Never** merge, publish or send anything outside without an explicit request for that action.
@@ -159,8 +182,8 @@ Some commands start only when the user types them, such as `/ship`. Start the se
 Call `get_usage` (no argument) at each new task and each state report. Read `context.percentUsed`. The app
 compacts the conversation at `autoCompactsAtPercent` (about 92), and details are lost then.
 
-- **70% or more**: route the current request, then hand over.
-- **85% or more, or a compaction already happened**: hand over before any new task.
+- **`handover_percent` or more**: route the current request, then hand over.
+- **`handover_urgent_percent` or more, or a compaction already happened**: hand over before any new task.
 - If `context` is unavailable, retry at the next task.
 
 To hand over, or when the user asks for it, read [references/handover.md](references/handover.md) and follow "Outgoing".

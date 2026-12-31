@@ -51,7 +51,7 @@ Before you write a message that contains `<your id>`, get the id with `get_sessi
 1. **Give it to the successor.**
    - The successor already exists (it sent you a message): send the list with `SendMessage`, alone in its message.
    - Otherwise call `start_session`: `initiation: "user_asked"`, `context: "fresh"`, `use_worktree: false`, title
-     exactly `Coordinator`, no `model` or `effort` (it inherits yours). Prompt: "Tu es le nouveau
+     exactly `coordinator_title` from the settings, no `model` or `effort` (it inherits yours). Prompt: "Tu es le nouveau
      coordinateur. Invoke the `claude-coordinator` skill and follow Incoming in its `references/handover.md`. I am the outgoing
      coordinator, `<your id>`." Then add the list. If the app refuses the start because another session's message
      started this turn, use `"own_initiative"` and ask the user to click the card.
@@ -61,8 +61,8 @@ Before you write a message that contains `<your id>`, get the id with `get_sessi
 3. **After it confirms**, check with `get_session` that it exists and has its title. Then:
    - call `detach_session` for each session that you started and that is not archived, the successor included;
    - keep the ones that were refused in a list for the user, with the reason;
-   - rename yourself `Relève faite · à archiver`. Do not keep the title "Coordinator" or "coordinateur",
-     or the dashboard sees two of them;
+   - rename yourself `Relève faite · à archiver`. Do not keep the coordinator title,
+     or a dashboard sees two of them;
    - if you are pinned, unpin yourself (`set_pinned`). A pinned session cannot be archived.
 
 4. **Tell the user**: "La relève est faite : [Coordinator](#local_<id>). Je peux être archivé." Add the refused sessions,

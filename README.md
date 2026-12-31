@@ -28,12 +28,12 @@ git clone https://github.com/RenaudLavoisier/claude-coordinator.git ~/.claude/sk
 ```
 
 **Then try it:** open a new session in the app and say "You are the new coordinator". The session takes the title `Coordinator` and
-shows the state of your sessions. The skill works in every project, with nothing else to set up.
+shows the state of your sessions. The skill works in every project, with nothing else to set up. To change how it behaves, see [Settings](#settings).
 
 | To | Run |
 |---|---|
 | Update | `git -C ~/.claude/skills/claude-coordinator pull` |
-| Remove | Delete the folder `~/.claude/skills/claude-coordinator` |
+| Remove | Delete the folder `~/.claude/skills/claude-coordinator`, and `~/.claude/claude-coordinator` for your settings |
 
 ## What it does
 
@@ -102,6 +102,8 @@ You always have the last word. If you name the model and the effort yourself, it
 
 A long conversation fills the context. The app then compacts it, and details are lost. The coordinator acts before that.
 
+These are the default values. You can change them in the [settings](#settings).
+
 | Context used | What it does |
 |---|---|
 | Under 70% | Works normally |
@@ -136,20 +138,34 @@ read them, write to them, and ask for a notice when they finish.
 - Merge, publish or send anything outside without your explicit request.
 - Archive a session without your yes.
 - Say "done" from a session's report alone: it checks the pull request, the commit or the file first.
-- Fill its context with long reports: each session answers in 4 short lines at most (result, link, what is not verified, what it
+- Fill its context with long reports: each session answers in a few short lines (result, link, what is not verified, what it
   needs). The details stay in the session or in the pull request.
 - Ask another session to do something that was refused in its own session.
 
-## Make it yours
+## Settings
 
-Everything is plain text in [`SKILL.md`](SKILL.md).
+Your settings are in one JSON file: `~/.claude/claude-coordinator/config.json`. The coordinator creates it the first time, with every
+setting at its default value. Edit it as you like. It is **outside the skill folder, so an update never overwrites it**.
 
-| To change | Edit in `SKILL.md` |
-|---|---|
-| The language: it answers in French | "Speak French with the user", and the French example sentences (some are in `references/handover.md`) |
-| How it chooses the model and the effort | "Choose the model and the effort". There is no list to update |
-| The handover thresholds | "Know when to leave" |
-| The session title: exactly `Coordinator` | "Take the role", step 1, and the title in `references/handover.md` |
+| Setting | Default | What it does |
+|---|---|---|
+| `language` | `"auto"` | Language of its answers. `"auto"` follows yours. Or a code such as `"fr"` |
+| `coordinator_title` | `"Coordinator"` | Exact title of the coordinator session |
+| `session_title_format` | `"TICKET-123 · short subject · PR n"` | Model for the titles of your sessions |
+| `ask_before_start` | `true` | `false`: it starts sessions without asking you to confirm the model and the effort |
+| `model_preferences` | `[]` | Your preferences in plain words: `["Opus for PR reviews"]`. It can advise something else, and you decide |
+| `excluded_models` | `[]` | Models that it must never propose: `["fable"]` |
+| `plan_limit_percent` | `80` | From this use of a plan limit, it prefers a model that uses it less |
+| `direct_answer_max_reads` | `2` | Above this number of reads, a question goes to a subagent |
+| `report_max_lines` | `4` | Longest report of a session, in lines |
+| `report_max_words` | `50` | Longest report of a session, in words |
+| `handover_percent` | `70` | Context use from which it hands over |
+| `handover_urgent_percent` | `85` | Context use from which it hands over before any new task |
+
+- You can delete a line: the default value applies. A setting that a later version adds works the same way.
+- After a change, tell the coordinator "I changed the settings". A new coordinator reads the file by itself.
+- What you say in the chat always wins over the file.
+- The rules in "What it will not do" are not settings.
 
 ## Files
 
@@ -157,6 +173,7 @@ Everything is plain text in [`SKILL.md`](SKILL.md).
 |---|---|---|
 | [`SKILL.md`](SKILL.md) | The role, how to choose a model, how to start and follow sessions | Each time the role starts |
 | [`references/handover.md`](references/handover.md) | How to hand over and how to take over | Only for a handover |
+| [`assets/config.default.json`](assets/config.default.json) | The default settings. Do not edit it: an update replaces it | Each time the role starts |
 
 ## Status
 
