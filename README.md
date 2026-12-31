@@ -67,7 +67,7 @@ flowchart TD
     D --> E{You confirm?}
     E -- Yes --> F[Start a new session with a full brief]
     E -- No, you choose --> F
-    C --> G[The session works and reports]
+    C --> G[The session works and<br/>reports in a few words]
     F --> G
     G --> H[The coordinator checks and tells you]
 ```
@@ -135,6 +135,8 @@ read them, write to them, and ask for a notice when they finish.
 - Merge, publish or send anything outside without your explicit request.
 - Archive a session without your yes.
 - Say "done" from a session's report alone: it checks the pull request, the commit or the file first.
+- Fill its context with long reports: each session answers in 4 short lines at most (result, link, what is not verified, what it
+  needs). The details stay in the session or in the pull request.
 - Ask another session to do something that was refused in its own session.
 
 ## Make it yours

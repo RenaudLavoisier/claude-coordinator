@@ -107,7 +107,24 @@ The session sees nothing of this conversation. Give it:
 - ticket, PR, branch, files, and decisions already made;
 - the exact name of the skill to invoke, if the user named one, and that the user asked for it by name;
 - the limits: no merge and no external publication unless the user asked for it in this task;
-- the expected end: result first, PR or commit link, what is not verified.
+- the report format below, copied as it is.
+
+Each report enters your context, so it must be very short. Put this block at the end of every brief, also when you send
+a new task to an existing session:
+
+```text
+Retour au coordinateur : style télégraphique, 4 lignes et 50 mots maximum, récap compris. Pas de paragraphe, pas de
+tableau, pas d'historique. Omets une ligne qui n'a rien à dire.
+FINI | BLOQUÉ | ÉCHEC : <résultat>
+Lien : <PR, commit ou fichier>
+Pas vérifié : <ce qui manque ou échoue>
+Besoin : <une question précise>
+Ne cache jamais un échec ou un doute pour faire court. Détails longs : dans la PR ou un fichier, donne le lien.
+Si l'utilisateur te parle directement, réponds-lui normalement.
+```
+
+Example: "FINI : timeout corrigé, tests OK. Lien : <PR>. Pas vérifié : prod."
+If a report is not clear enough, ask that session one short question. Do not read its whole transcript.
 
 Some commands start only when the user types them, such as `/ship`. Start the session, then ask the user to type it there.
 
