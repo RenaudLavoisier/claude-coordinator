@@ -1,0 +1,25 @@
+README.md
+  s_8e4430e0b1c4eb::t_293caebe228db3 31,36,105-106,141,145,147-148,150-168,176
+SKILL.md
+  s_8e4430e0b1c4eb::t_a3c45f00a7544a 17,26-27,34-53,56-57,70,77,111-114,118,123,150,174,185-186
+assets/config.default.json
+  s_8e4430e0b1c4eb::t_fe6e25998578a9 1-14
+references/handover.md
+  s_8e4430e0b1c4eb::t_8546797b000422 54,64-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6c6bdf26c38076ae4921f809b4dd76f4b7a8f908",
+  "prompts": {},
+  "sessions": {
+    "s_8e4430e0b1c4eb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60d88320-a86d-41cc-8035-faa57a927944",
+        "model": "unknown"
+      },
+      "human_author": "Renaud Lavoisier <renaud.lavoisier@lengow.com>"
+    }
+  }
+}
