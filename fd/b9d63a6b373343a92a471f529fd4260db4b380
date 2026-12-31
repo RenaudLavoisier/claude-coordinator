@@ -1,0 +1,21 @@
+README.md
+  s_8e4430e0b1c4eb::t_a7ffd95e363cc3 87,89-97,99,150,158
+SKILL.md
+  s_8e4430e0b1c4eb::t_b2cd52961c80fd 21-24,50,52,58,60-61,63-64,66-69,71-72,74-91,102-103
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fdb9d63a6b373343a92a471f529fd4260db4b380",
+  "prompts": {},
+  "sessions": {
+    "s_8e4430e0b1c4eb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60d88320-a86d-41cc-8035-faa57a927944",
+        "model": "unknown"
+      },
+      "human_author": "Renaud Lavoisier <renaud.lavoisier@lengow.com>"
+    }
+  }
+}
