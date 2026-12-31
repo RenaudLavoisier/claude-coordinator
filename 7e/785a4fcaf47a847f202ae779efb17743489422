@@ -1,0 +1,21 @@
+README.md
+  s_35285cd1ed87ac::t_bea6e2aa53eb3a 30-32
+SKILL.md
+  s_35285cd1ed87ac::t_8cf9d9d875901f 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7e785a4fcaf47a847f202ae779efb17743489422",
+  "prompts": {},
+  "sessions": {
+    "s_35285cd1ed87ac": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_35285cd1ed87ac",
+        "model": "unknown"
+      },
+      "human_author": "Renaud Lavoisier <renaud.lavoisier@lengow.com>"
+    }
+  }
+}
