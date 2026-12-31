@@ -1,0 +1,21 @@
+README.md
+  s_8e4430e0b1c4eb::t_7b48a5ca36ada2 49-56,62-63
+SKILL.md
+  s_8e4430e0b1c4eb::t_607be2a3ae81b9 13-23,44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6e56804414a537f65a5828215fe55b6b57799278",
+  "prompts": {},
+  "sessions": {
+    "s_8e4430e0b1c4eb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "60d88320-a86d-41cc-8035-faa57a927944",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Renaud Lavoisier <renaud.lavoisier@lengow.com>"
+    }
+  }
+}
