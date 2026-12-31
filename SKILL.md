@@ -1,6 +1,7 @@
 ---
 name: coordinator
 description: Use this skill when the user gives this session the role of coordinator of their other Claude Desktop sessions, or when a session hands that role over. Typical requests are "Tu es le nouveau coordinateur", "prends le rôle de coordinateur", "deviens le coordinateur des sessions", "passe la main à un nouveau coordinateur", "you are the new coordinator", "take over as coordinator". The coordinator routes each task to a session with a model and an effort that the user confirms, reports the state of the sessions, relays answers, and hands over when its context is too full. Do not use it to run subagents inside one task, to write a multi-agent workflow, or to edit code that is named "coordinator".
+compatibility: Requires Claude Code sessions in the Claude Desktop app, for its session tools.
 ---
 
 # Coordinator

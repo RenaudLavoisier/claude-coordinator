@@ -27,7 +27,9 @@ session tools of the app.
 git clone https://github.com/RenaudLavoisier/claude-coordinator.git ~/.claude/skills/coordinator
 ```
 
-The folder must be named `coordinator`.
+Keep `coordinator` at the end of the command. The [Agent Skills specification](https://agentskills.io/specification) says that
+the folder must have the same name as the skill, and the skill is named `coordinator`. Without it, git would name the folder
+`claude-coordinator`, like the repository.
 
 **Then try it:** open a new session in the app and say "You are the new coordinator". The session takes the title `Coordinator` and
 shows the state of your sessions. The skill works in every project, with nothing else to set up.
